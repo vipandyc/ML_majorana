@@ -14,11 +14,10 @@ def hop(site1, site2, t, alpha):
     return -t * pauli.s0sz + 0.5j * alpha * pauli.sysz
 
 # bad & ugly potentials
-def onsite_sc_bad(site, t, mu_sc, Ez, randlst, V_max, delta):
+def onsite_sc_bad(site, t, mu_sc, Ez, V_max, delta):
     x = site.pos[0] * 10
     sigma = 0.15 * 1000
-    m = randlst[int(site.pos[0]) - 1]
-    return (2 * t - mu_sc + V_max * np.exp(-x**2/2/sigma**2) + m) * pauli.s0sz + Ez * pauli.sxs0 + delta * pauli.s0sx
+    return (2 * t - mu_sc + V_max * np.exp(-x**2/2/sigma**2)) * pauli.s0sz + Ez * pauli.sxs0 + delta * pauli.s0sx
 
 def onsite_sc_ugly(site, t, mu_sc, Ez, randlst, delta):
     m = randlst[int(site.pos[0]) - 1]
@@ -90,10 +89,10 @@ def draw_diagram(wire_syst, N, chemical_disorder=0):
 
     return DIDV
 
+
 Nsamples = 2000
 # Generate samples
-Good_DIDV = np.zeros((Nsamples, 28, 28))
-
+Ugly_DIDV = np.zeros((Nsamples, 28, 28))
 for i in range(Nsamples):
     params = dict(
         t=25, mu_n=25, mu_sc=1, alpha=5, delta=0.2, V_barrier=10, V_max=1.5
@@ -104,7 +103,7 @@ for i in range(Nsamples):
     params["delta"] = 0.2 + 0.1 * np.random.normal()
     N0 = np.random.randint(100, 300)
 
-    wire = make_wire(onsite_sc, N=N0) # or onsite_sc_ugly
-    Good_DIDV[i] = draw_diagram(wire, N=N0, chemical_disorder=0.25)
+    wire = make_wire(onsite_sc_ugly, N=N0)
+    Ugly_DIDV[i] = draw_diagram(wire, N=N0, chemical_disorder=1.0)
 
-np.save('True_majsts_data.npy', Good_DIDV)
+np.save('Ugly_majsts_data.npy', Ugly_DIDV)
